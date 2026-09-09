@@ -1,3 +1,4 @@
+
 <div
     x-show="open"
     x-transition
@@ -5,7 +6,13 @@
     class="fixed inset-0 z-50 flex items-end sm:items-center justify-center overflow-y-auto p-3 sm:p-6"
     style="padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom));">
     
-    <div class="flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-800">
+    <!-- Background -->
+    <div
+        class="fixed inset-0 bg-black/30 backdrop-blur-[4px]"
+        @click="confirmDelete = false"
+    ></div>
+    
+    <div class="flex z-10 max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-800">
         <!-- Header -->
         <div class="flex items-start justify-between gap-4 border-b px-4 py-4 dark:border-gray-700 sm:px-6 shrink-0">
             <h2 class="text-base font-semibold text-gray-800 dark:text-gray-200 sm:text-lg">
