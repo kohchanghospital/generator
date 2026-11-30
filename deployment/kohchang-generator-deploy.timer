@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll origin/main for Kohchang Generator every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=60s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

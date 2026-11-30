@@ -1,0 +1,12 @@
+[Unit]
+Description=Kohchang Generator auto deploy (pull origin/main)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hospitaldeploy
+Group=hospitaldeploy
+ExecStart=/opt/kohchang-generator-deploy/deploy.sh
+TimeoutStartSec=20min
+Nice=10
