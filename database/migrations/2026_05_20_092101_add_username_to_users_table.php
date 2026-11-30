@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // ฐานข้อมูลบน production เคยเพิ่มคอลัมน์นี้ด้วยมือไปแล้ว จึงข้ามถ้ามีอยู่
+        if (Schema::hasColumn('users', 'username')) {
+            return;
+        }
+
         Schema::table('users', function (Blueprint $table) {
             $table->string('username')->unique()->after('name');
         });
