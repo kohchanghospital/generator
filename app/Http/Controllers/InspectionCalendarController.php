@@ -12,6 +12,10 @@ class InspectionCalendarController extends Controller
     public function pdf(Request $request)
     {
         if ($request->mode === 'custom') {
+            $request->validate([
+                'month' => 'required|integer|between:1,12',
+                'year'  => 'required|integer|between:2000,2100',
+            ]);
             $month = (int) $request->month;
             $year  = (int) $request->year;
         } else {

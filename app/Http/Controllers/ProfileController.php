@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Inspection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // ใบตรวจผูกกับผู้บันทึก ถ้าลบบัญชีจะทำให้ประวัติการตรวจหายไปด้วย จึงไม่อนุญาต
+        if (Inspection::where('user_id', $user->id)->exists()) {
+            return back()->withErrors([
+                'password' => 'ไม่สามารถลบบัญชีได้ เนื่องจากมีประวัติการบันทึกใบตรวจอยู่ในระบบ',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 

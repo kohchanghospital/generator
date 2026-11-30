@@ -19,11 +19,12 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
         ]);
 
-        User::factory()->create([
-            'name' => 'Demo User',
-            'username' => 'demo1',
-            'email' => 'demo@example.com',
-            'password' => 'demo1234',
-        ]);
+        // ผู้ใช้ทดลองรหัสผ่านง่าย สร้างเฉพาะเครื่อง dev เท่านั้น ห้ามมีบน production
+        if (app()->environment('local')) {
+            User::firstOrCreate(
+                ['email' => 'demo@example.com'],
+                ['name' => 'Demo User', 'username' => 'demo1', 'password' => 'demo1234']
+            );
+        }
     }
 }

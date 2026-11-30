@@ -8,45 +8,16 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class InspectionReportController extends Controller
 {
-    public function report(Request $request)
-    {
-        $from = $request->from_month;
-        $to   = $request->to_month;
-
-        // บังคับ PDF เท่านั้น
-        $exportType = 'pdf';
-
-        // ดึงข้อมูลตามช่วงเดือน
-        $data = Inspection::whereBetween('inspection_month', [$from, $to])->get();
-
-        // ตัวอย่างใช้ dompdf
-        $pdf = Pdf::loadView('inspection.calendar_pdf', compact('data', 'from', 'to'));
-
-        return $pdf->stream('inspection-report.pdf');
-    }
+    /** จำนวนสูงสุดต่อรายงาน ป้องกัน PDF ใหญ่จนเซิร์ฟเวอร์ค้าง/หน่วยความจำไม่พอ */
+    private const MAX_ROWS = 1000;
 
     public function inspection(Request $request)
     {
-        $limit = $request->limit;
-
-        if ($limit === 'all') {
-            $inspections = Inspection::latest()->get();
-        } elseif ($limit === 'custom') {
-            $inspections = Inspection::latest()
-                ->limit((int)$request->custom_limit)
-                ->get();
-        } else {
-            $inspections = Inspection::latest()
-                ->limit((int)$limit)
-                ->get();
-        }
-
-        // $pdf = Pdf::loadView('inspection.report.inspection', compact('inspections'))
-        //     ->setPaper('a4', 'portrait');
+        $query = Inspection::with(['generator', 'user', 'checklistResults.checklist'])->latest();
 
         $pdf = Pdf::loadView('inspection.report.inspection', [
-            'inspections' => $inspections,
-            'reportType' => 'inspection',
+            'inspections' => $this->applyLimit($query, $request),
+            'reportType'  => 'inspection',
             'reportTitle' => 'รายงานการตรวจเช็คเครื่องปั่นไฟ',
         ])->setPaper('a4', 'portrait');
 
@@ -55,34 +26,29 @@ class InspectionReportController extends Controller
 
     public function exception(Request $request)
     {
-        $limit = $request->limit;
-
-        $query = Inspection::whereHas('checklistResults', function ($q) {
-            $q->whereIn('status', [2, 3]);
-        })
+        $query = Inspection::whereHas('checklistResults', fn ($q) => $q->whereIn('status', [2, 3]))
             ->with(['generator', 'user', 'checklistResults.checklist'])
             ->latest();
 
-        // จัดการ limit แบบเดียวกับ inspection()
-        if ($limit === 'all') {
-            $inspections = $query->get();
-        } elseif ($limit === 'custom') {
-            $inspections = $query->limit((int)$request->custom_limit)->get();
-        } else {
-            $inspections = $query->limit((int)$limit)->get();
-        }
-
-        // $pdf = Pdf::loadView(
-        //     'inspection.report.inspection',
-        //     compact('inspections')
-        // )->setPaper('a4', 'portrait');
-
         $pdf = Pdf::loadView('inspection.report.inspection', [
-            'inspections' => $inspections,
-            'reportType' => 'exception',
+            'inspections' => $this->applyLimit($query, $request),
+            'reportType'  => 'exception',
             'reportTitle' => 'รายงานเครื่องปั่นไฟที่ไม่ผ่าน / ไม่ได้ตรวจ',
         ])->setPaper('a4', 'portrait');
 
         return $pdf->stream('exception-report.pdf');
+    }
+
+    private function applyLimit($query, Request $request)
+    {
+        $limit = $request->query('limit', '10');
+
+        $count = match (true) {
+            $limit === 'all'    => self::MAX_ROWS,
+            $limit === 'custom' => (int) $request->query('custom_limit', 10),
+            default             => (int) $limit,
+        };
+
+        return $query->limit(max(1, min($count, self::MAX_ROWS)))->get();
     }
 }

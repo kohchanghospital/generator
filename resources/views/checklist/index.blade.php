@@ -65,11 +65,7 @@
                                                 <div class="relative group">
                                                     <button @click="
                                                             mode = 'edit';
-                                                            current = {
-                                                                id: {{ $item->id }},
-                                                                checklist_name: '{{ $item->checklist_name }}',
-                                                                is_active: {{ $item->is_active }}
-                                                            };
+                                                            current = @js(['id' => $item->id, 'checklist_name' => $item->checklist_name, 'is_active' => (int) $item->is_active]);
                                                             open = true;
                                                         " class="inline-flex items-center justify-center w-8 h-8 rounded-full
                                                             bg-yellow-100 text-yellow-600 hover:bg-yellow-200 transition">
@@ -95,7 +91,7 @@
                                                     @else
                                                     <button
                                                         @click="deleteId = {{ $item->id }};
-                                                                deleteName = '{{ $item->checklist_name }}';
+                                                                deleteName = @js($item->checklist_name);
                                                                 confirmDelete = true;"
                                                         class="inline-flex items-center justify-center w-8 h-8 rounded-full
                                                             bg-red-500 text-white hover:bg-red-600 transition">

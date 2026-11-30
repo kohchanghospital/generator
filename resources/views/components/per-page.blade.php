@@ -1,5 +1,11 @@
 <div class="flex w-full items-center justify-start sm:w-auto sm:justify-between">
     <form method="GET" class="flex w-full items-center gap-2 sm:w-auto">
+        {{-- คงค่าตัวกรองอื่น ๆ ไว้เวลาเปลี่ยนจำนวนต่อหน้า --}}
+        @foreach (request()->except(['per_page', 'page']) as $key => $value)
+            @if (is_scalar($value))
+                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+            @endif
+        @endforeach
         <label class="shrink-0 text-sm text-gray-600 dark:text-gray-300">
             แสดงต่อหน้า
         </label>

@@ -31,7 +31,7 @@
                 id: data.id,
                 inspection_no: data.inspection_no,
                 inspection_date: data.inspection_date,
-                inspection_time: data.inspection_time,
+                inspection_time: (data.inspection_time || '').slice(0, 5),
                 generator_id: data.generator_id,
                 remark: data.remark,
                 checklist: checklistMap
@@ -55,8 +55,11 @@
                 <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-gray-900 dark:ring-gray-800">
                     <div class="p-4 text-gray-900 dark:text-gray-100 sm:p-6">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                            <a></a>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">ใบตรวจที่มีรายการ “ไม่ผ่าน” หรือ “ไม่ได้ตรวจ” ทั้งหมด {{ number_format($lists->total()) }} ใบ</p>
                             <x-per-page />
+                        </div>
+                        <div class="mt-4 rounded-xl bg-slate-50 p-3 dark:bg-gray-800/60 sm:p-4">
+                            <x-inspection-filter :generators="$allGenerators" :total="$lists->total()" />
                         </div>
                         <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-gray-700">
                             <table class="w-full min-w-[760px] table-auto overflow-hidden text-sm">

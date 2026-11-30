@@ -3,6 +3,7 @@
     x-show="confirmDelete"
     x-transition
     x-cloak
+    @keydown.escape.window="confirmDelete = false"
     class="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-6"
 >
     <!-- Background -->
@@ -32,6 +33,7 @@
         <!-- Footer -->
         <div class="flex flex-col-reverse gap-3 px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
             <button
+                type="button"
                 @click="confirmDelete = false"
                 class="w-full rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-600 sm:w-auto">
                 ยกเลิก
@@ -40,14 +42,17 @@
             <form
                 class="sm:w-auto"
                 method="POST"
+                x-data="{ deleting: false }"
+                @submit="if (deleting) { $event.preventDefault(); return; } deleting = true"
                 :action="baseUrl + '/' + deleteId"
             >
                 @csrf
                 @method('DELETE')
                 <button
                     type="submit"
-                    class="w-full rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 sm:w-auto">
-                    ลบข้อมูล
+                    :disabled="deleting"
+                    class="w-full rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                    <span x-text="deleting ? 'กำลังลบ...' : 'ลบข้อมูล'">ลบข้อมูล</span>
                 </button>
             </form>
         </div>

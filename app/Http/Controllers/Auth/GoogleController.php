@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
 class GoogleController extends Controller
 {
@@ -14,24 +16,31 @@ class GoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback()
+    public function callback(): RedirectResponse
     {
-        $googleUser = Socialite::driver('google')->stateless()->user();
+        try {
+            // ไม่ใช้ stateless() เพื่อให้ Socialite ตรวจ state ป้องกัน login CSRF
+            $googleUser = Socialite::driver('google')->user();
+        } catch (Throwable $e) {
+            report($e);
 
-        // หา user จาก email
+            return redirect()->route('login')->withErrors([
+                'login' => 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+            ]);
+        }
+
+        // อนุญาตเฉพาะผู้ใช้ที่มีบัญชีอยู่ในระบบแล้วเท่านั้น (ระบบปิดการสมัครสมาชิกเอง)
         $user = User::where('email', $googleUser->getEmail())->first();
 
-        if (!$user) {
-            // สร้าง user ใหม่
-            $user = User::create([
-                'name' => $googleUser->getName(),
-                'email' => $googleUser->getEmail(),
-                'password' => bcrypt(uniqid()), // ไม่ได้ใช้จริง
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'login' => 'อีเมล Google นี้ยังไม่มีสิทธิ์เข้าใช้งาน กรุณาติดต่อผู้ดูแลระบบ',
             ]);
         }
 
         Auth::login($user);
+        request()->session()->regenerate();
 
-        return redirect('/dashboard'); // หรือหน้าแรกของคุณ
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 }

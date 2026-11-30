@@ -3,13 +3,14 @@
     x-show="open"
     x-transition
     x-cloak
+    @keydown.escape.window="open = false"
     class="fixed inset-0 z-50 flex items-end sm:items-center justify-center overflow-y-auto p-3 sm:p-6"
     style="padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom));">
     
     <!-- Background -->
     <div
         class="fixed inset-0 bg-black/30 backdrop-blur-[4px]"
-        @click="confirmDelete = false"
+        @click="open = false"
     ></div>
     
     <div class="flex z-10 max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-800">
@@ -28,6 +29,8 @@
         <div class="overflow-y-auto p-4 text-gray-900 dark:text-gray-100 sm:p-6 flex-1">
                 <form
                     method="POST"
+                    x-data="{ submitting: false }"
+                    @submit="if (submitting) { $event.preventDefault(); return; } submitting = true"
                     :action="mode === 'create'
                         ? '{{ route('inspection.store') }}'
                         : '{{ route('inspection.update', ':id') }}'.replace(':id', current.id)">
@@ -116,9 +119,23 @@
                         </div>
                         {{-- ตารางตรวจสอบ --}}
                         <div class="md:col-span-4">
-                            <label class="block mb-2 text-sm font-medium">
-                                ตารางตรวจสอบ :
-                            </label>
+                            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-sm font-medium">
+                                    ตารางตรวจสอบ :
+                                </label>
+                                <div class="flex gap-2 text-xs">
+                                    <button type="button"
+                                        @click="$root.querySelectorAll('select[data-status]').forEach(el => el.value = '1')"
+                                        class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700">
+                                        <i class="bi bi-check2-all"></i> ผ่านทั้งหมด
+                                    </button>
+                                    <button type="button"
+                                        @click="$root.querySelectorAll('select[data-status]').forEach(el => el.value = '3')"
+                                        class="rounded-lg border border-gray-300 px-3 py-1.5 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                                        รีเซ็ต
+                                    </button>
+                                </div>
+                            </div>
                             <div class="max-h-[40vh] overflow-auto rounded-lg border border-gray-200 scrollbar-thin scrollbar-thumb-gray-400 dark:border-gray-700 dark:scrollbar-thumb-gray-600 md:max-h-[45vh]">
                                 <table class="w-full min-w-[760px] table-auto border-gray-200 dark:border-gray-700">
                                     <thead class="bg-gray-100 dark:bg-gray-700 sticky top-0 z-10">
@@ -140,6 +157,7 @@
                                             </td>
                                             <td class="px-4 py-1">
                                                 <select
+                                                    data-status
                                                     :value="current.checklist?.[{{ $item->id }}]?.status ?? 3"
                                                     name="results[{{ $item->id }}][status]"
                                                     class="w-full rounded-lg border border-gray-300 dark:border-gray-600
@@ -162,7 +180,7 @@
                                         </tr>
                                         @empty
                                         <tr>
-                                            <td colspan="3"
+                                            <td colspan="4"
                                                 class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
                                                 🚫 ไม่มีข้อมูลรายการตรวจเช็ค
                                             </td>
@@ -183,9 +201,12 @@
                         </button>
                         <button
                             type="submit"
-                            class="w-full rounded-lg bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700 sm:w-auto">
-                            <span x-show="mode === 'create'">บันทึกข้อมูล</span>
-                            <span x-show="mode === 'edit'">อัปเดตข้อมูล</span>
+                            x-show="mode !== 'view'"
+                            :disabled="submitting"
+                            class="w-full rounded-lg bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700 disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                            <span x-show="submitting">กำลังบันทึก...</span>
+                            <span x-show="!submitting && mode === 'create'">บันทึกข้อมูล</span>
+                            <span x-show="!submitting && mode === 'edit'">อัปเดตข้อมูล</span>
                         </button>
                     </div>
                 </form>
